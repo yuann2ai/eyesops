@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/services.json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

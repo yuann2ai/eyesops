@@ -1,0 +1,12 @@
+{
+  "title": "EyesOps",
+  "intervalSeconds": 60,
+  "timeoutMs": 8000,
+  "services": [
+    { "name": "ya100.shop", "url": "https://ya100.shop/", "group": "Cloudflare" },
+    { "name": "self", "url": "https://self.ya100.shop/", "group": "Oracle VPS" },
+    { "name": "rag", "url": "https://rag.ya100.shop/", "group": "Oracle VPS" },
+    { "name": "files", "url": "https://files.ya100.shop/", "group": "Cloudflare" },
+    { "name": "status (Kuma)", "url": "https://status.ya100.shop/", "group": "Oracle VPS" }
+  ]
+}

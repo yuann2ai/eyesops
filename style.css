@@ -1,0 +1,34 @@
+:root {
+  --bg: #0e1116; --card: #161b22; --line: #262c36; --text: #e6edf3; --muted: #8b949e;
+  --up: #2ea043; --slow: #d29922; --down: #f85149; --none: #30363d;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f6f8fa; --card: #fff; --line: #d0d7de; --text: #1f2328; --muted: #656d76; --none: #d0d7de; color-scheme: light; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); }
+header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 40px; }
+h1 { margin: 0 0 8px; font-size: 28px; }
+.summary { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.summary.ok { border-color: var(--up); color: var(--up); }
+.summary.bad { border-color: var(--down); color: var(--down); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 8px; color: var(--muted); font-size: 13px; }
+button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+.list { list-style: none; padding: 0; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.row { display: grid; grid-template-columns: 14px 1fr auto 64px; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--none); }
+.up .dot { background: var(--up); } .slow .dot { background: var(--slow); } .down .dot { background: var(--down); }
+.info { min-width: 0; }
+.name { color: var(--text); text-decoration: none; font-weight: 600; }
+.name:hover { text-decoration: underline; }
+.group { display: block; color: var(--muted); font-size: 12px; }
+.bars { display: flex; gap: 2px; }
+.bars i { width: 4px; height: 18px; border-radius: 1px; background: var(--none); }
+.bars i.up { background: var(--up); } .bars i.slow { background: var(--slow); } .bars i.down { background: var(--down); }
+.ms { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; padding: 24px 16px 40px; }
+@media (max-width: 520px) { .bars { display: none; } .row { grid-template-columns: 14px 1fr 64px; } }
