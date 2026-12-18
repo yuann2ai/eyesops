@@ -1,0 +1,55 @@
+name: Monthly keepalive
+
+# Runs monthly: checks eyesops.loc.cc health on Yunamo, then commits heartbeat.json.
+# The commit keeps the repo active (GitHub disables schedules after 60 idle days)
+# and redeploys GitHub Pages + Vercel. A failed run makes GitHub send an email.
+on:
+  schedule:
+    - cron: "17 0 1 * *"   # 1st of each month, 00:17 UTC (09:17 KST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+env:
+  YUNAMO_DOMAIN_ID: "31885"
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Yunamo domain health
+        id: health
+        run: |
+          curl -fsS --retry 3 "https://yunamo.com/api/public/domain-health/${YUNAMO_DOMAIN_ID}" -o health.json
+          cat health.json
+          echo "overall=$(jq -r .overall_health health.json)" >> "$GITHUB_OUTPUT"
+          echo "suspended=$(jq -r .is_suspended health.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check site responds over HTTPS
+        run: curl -fsS -o /dev/null --retry 3 https://eyesops.loc.cc/
+
+      - name: Write heartbeat and push
+        run: |
+          jq --arg at "$(date -u +%FT%TZ)" '{checked_at: $at, domain: .domain_name, overall_health, is_suspended, uptime_percentage, last_scanned_at}' health.json > heartbeat.json
+          rm health.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add heartbeat.json
+          git commit -m "chore: monthly keepalive heartbeat"
+          git push
+
+      - name: Request GitHub Pages build
+        # Pushes made with GITHUB_TOKEN don't trigger a Pages build by themselves.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Fail if Yunamo reports a problem
+        if: steps.health.outputs.overall != 'healthy' || steps.health.outputs.suspended != 'false'
+        run: |
+          echo "::error::Yunamo health is '${{ steps.health.outputs.overall }}', suspended=${{ steps.health.outputs.suspended }}. Check https://yunamo.com/domains"
+          exit 1
